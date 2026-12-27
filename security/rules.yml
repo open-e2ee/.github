@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: MIT
+rules:
+  - id: dynamic-code
+    languages: [javascript, typescript, python]
+    message: Avoid evaluating dynamically constructed code.
+    severity: ERROR
+    pattern: eval($CODE)
+  - id: unsafe-shell
+    languages: [javascript, typescript]
+    message: Pass command arguments as an array with the shell disabled.
+    severity: ERROR
+    pattern-either:
+      - pattern: $PROC.exec(`... ${$ARG}...`, ...)
+      - pattern: $PROC.execSync(`... ${$ARG}...`, ...)
+      - pattern: '$PROC.spawn(..., { ..., shell: true, ... })'
+  - id: disabled-tls-check
+    languages: [javascript, typescript]
+    message: Keep certificate validation enabled.
+    severity: ERROR
+    pattern-either:
+      - pattern: '{..., rejectUnauthorized: false, ...}'
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+  - id: cross-window-data
+    languages: [javascript, typescript]
+    message: Name the intended target origin.
+    severity: ERROR
+    pattern: $WINDOW.postMessage($DATA, "*", ...)
+  - id: unsafe-html
+    languages: [javascript, typescript]
+    message: Use textContent or sanitize HTML before insertion.
+    severity: ERROR
+    patterns:
+      - pattern: $EL.innerHTML = $VALUE
+      - pattern-not: $EL.innerHTML = "..."
+  - id: unsafe-python-process
+    languages: [python]
+    message: Avoid starting an implicit shell.
+    severity: ERROR
+    pattern-either:
+      - pattern: subprocess.$CALL(..., shell=True, ...)
+      - pattern: os.system(...)
+  - id: unsafe-python-load
+    languages: [python]
+    message: Use a data-only parser.
+    severity: ERROR
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: yaml.unsafe_load(...)
+  - id: unsafe-rust-process
+    languages: [rust]
+    message: Pass arguments directly to the executable.
+    severity: ERROR
+    pattern-either:
+      - pattern: Command::new("sh").arg("-c")
+      - pattern: Command::new("bash").arg("-c")
+  - id: rust-disabled-tls-check
+    languages: [rust]
+    message: Keep certificate and hostname validation enabled.
+    severity: ERROR
+    pattern-either:
+      - pattern: $CLIENT.danger_accept_invalid_certs(true)
+      - pattern: $CLIENT.danger_accept_invalid_hostnames(true)
+  - id: insecure-infrastructure
+    languages: [generic]
+    paths:
+      include: ["*.tf", "*.tfvars", "*.hcl"]
+    message: Keep transport security and certificate checks enabled.
+    severity: ERROR
+    pattern-regex: '(?m)^\s*(?:insecure_skip_verify|skip_cert_verification|allow_insecure|no_tls_verify)\s*=\s*true\b'
