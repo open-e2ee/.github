@@ -41,13 +41,15 @@ def gitleaks(base):
         yield item["RuleID"], item["File"], item["StartLine"], item["Commit"][:12]
 
 
-# Reviewed historical false positives (two synthetic Postgres URLs and one
+# Reviewed historical false positives (four synthetic Postgres URLs and one
 # Box detector false positive). Keep private paths and values out of this
 # public action. A copy in any other commit must still fail the scan.
 REVIEWED_FIXTURES = frozenset({
     "aaa004dc3c95f981c5b50f9ceeff80fb55f137362ba09d03f491a87466fb8825",
     "ca00b289fb38f806a1b897b601fad3ef88d87d7b588100b4bdcb7510e2c8a3b6",
     "af703bfc844a9840c34796153b36400ad1dc7bda52781988684c4c9b36653974",
+    "1aacc51c170ed45de8fea7abc17eab74d4dd36efe430060e25390e2d69c6312e",
+    "feb275b522feff6b118e5eac8a4547b1d207dd24acb47e51edca22f4e0896d5f",
 })
 
 
