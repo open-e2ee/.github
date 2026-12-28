@@ -16,3 +16,11 @@ for change in [{"commit": "a" * 39 + "b"}, {"file": "copy.ts"}, {"line": 43}]:
 for change in [{"DetectorName": "Other"}, {"Raw": "different"}, {"Verified": True}]:
     assert not reviewed(repo, location, finding | change, fingerprints)
 assert not reviewed(repo, location, finding, scan["REVIEWED_FIXTURES"])
+
+box_location = {"commit": "b" * 40, "file": "archive.tgz", "line": 99}
+box_finding = {"DetectorName": "Box", "Raw": "synthetic", "Verified": False}
+box_fingerprints = {"52d476526e4b0062fb85c8c8bfe0ff90ef20f81d97905818039793ddcbb6fb96"}
+assert reviewed(repo, box_location, box_finding, box_fingerprints)
+assert not reviewed(repo, box_location | {"line": 100}, box_finding, box_fingerprints)
+assert not reviewed(repo, box_location, box_finding | {"Verified": True}, box_fingerprints)
+assert not reviewed(repo, box_location, box_finding, scan["REVIEWED_FIXTURES"])

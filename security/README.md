@@ -10,7 +10,7 @@ Omit the input for a full audit.
 
 - Gitleaks and TruffleHog inspect commits reachable from HEAD. Both can
   flag test data. TruffleHog skips credential verification. It reports
-  two reviewed historical test fixtures separately. Each fingerprint binds
+  reviewed historical false positives separately. Each fingerprint binds
   the repository, full commit, file, line, detector and exact matched value.
   Copies in new commits still fail the scan.
 - Opengrep applies the local rules in `rules.yml` to source files.
