@@ -41,16 +41,18 @@ def gitleaks(base):
         yield item["RuleID"], item["File"], item["StartLine"], item["Commit"][:12]
 
 
-# Two reviewed synthetic Postgres URLs. Keep private paths and values out of
-# this public action. A copy in any other commit must still fail the scan.
+# Reviewed historical false positives (two synthetic Postgres URLs and one
+# Box detector false positive). Keep private paths and values out of this
+# public action. A copy in any other commit must still fail the scan.
 REVIEWED_FIXTURES = frozenset({
     "aaa004dc3c95f981c5b50f9ceeff80fb55f137362ba09d03f491a87466fb8825",
     "ca00b289fb38f806a1b897b601fad3ef88d87d7b588100b4bdcb7510e2c8a3b6",
+    "af703bfc844a9840c34796153b36400ad1dc7bda52781988684c4c9b36653974",
 })
 
 
 def reviewed_fixture(repository, loc, item, fingerprints):
-    if item.get("Verified") is not False or item["DetectorName"] != "Postgres":
+    if item.get("Verified") is not False or item["DetectorName"] not in ("Postgres", "Box"):
         return False
     fields = [repository, loc["commit"], loc["file"], loc["line"], item["DetectorName"], item.get("Raw")]
     key = json.dumps(fields, separators=(",", ":")).encode()
