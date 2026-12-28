@@ -2,6 +2,7 @@
 # Exercise the installed binaries against a disposable, offline Git repository.
 set -euo pipefail
 action="$(cd "$(dirname "$0")/../security" && pwd)"
+python3 -I "$action/../scripts/test-reviewed-fixtures.py"
 repo=$(mktemp -d)
 trap 'rm -rf "$repo"' EXIT
 cd "$repo"

@@ -1,4 +1,5 @@
 """Keep scanner output local. Only print locations and rule names to Actions."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -40,6 +41,22 @@ def gitleaks(base):
         yield item["RuleID"], item["File"], item["StartLine"], item["Commit"][:12]
 
 
+# Two reviewed synthetic Postgres URLs. Keep private paths and values out of
+# this public action. A copy in any other commit must still fail the scan.
+REVIEWED_FIXTURES = frozenset({
+    "aaa004dc3c95f981c5b50f9ceeff80fb55f137362ba09d03f491a87466fb8825",
+    "ca00b289fb38f806a1b897b601fad3ef88d87d7b588100b4bdcb7510e2c8a3b6",
+})
+
+
+def reviewed_fixture(repository, loc, item, fingerprints):
+    if item.get("Verified") is not False or item["DetectorName"] != "Postgres":
+        return False
+    fields = [repository, loc["commit"], loc["file"], loc["line"], item["DetectorName"], item.get("Raw")]
+    key = json.dumps(fields, separators=(",", ":")).encode()
+    return hashlib.sha256(key).hexdigest() in fingerprints
+
+
 def trufflehog(base):
     command = ["trufflehog", "git", Path.cwd().as_uri(), "--branch=HEAD",
                "--no-update", "--no-verification", "--fail-on-scan-errors", "--json"]
@@ -48,6 +65,9 @@ def trufflehog(base):
     for line in run(command).splitlines():
         item = json.loads(line)
         loc = item["SourceMetadata"]["Data"]["Git"]
+        if reviewed_fixture(os.environ.get("GITHUB_REPOSITORY"), loc, item, REVIEWED_FIXTURES):
+            print("TruffleHog: matched a reviewed historical test fixture")
+            continue
         yield item["DetectorName"], loc["file"], loc["line"], loc["commit"][:12]
 
 
